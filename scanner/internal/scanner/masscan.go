@@ -18,7 +18,15 @@ func NewMasscanRunner() *MasscanRunner {
 
 func (m *MasscanRunner) Run(ctx context.Context, task models.ScanTask, onResult func(ip, port string), onProgress func(percent string)) error {
 	rateStr := strconv.Itoa(task.Rate)
-	cmd := exec.CommandContext(ctx, "wsl", "-u", "root", "/usr/bin/masscan", task.Target, "-p", task.Ports, "--rate", rateStr)
+	// 使用 docker run 启动临时容器执行 masscan
+	cmd := exec.CommandContext(ctx,
+		"docker", "run",
+		"--rm",                // 扫描结束后自动删除临时容器
+		"--cap-add=NET_ADMIN", // 赋予网卡管理权限
+		"--cap-add=NET_RAW",   // 赋予原始套接字发包权限
+		"my-masscan",          // 刚才打包的镜像名称
+		"masscan", task.Target, "-p", task.Ports, "--rate", rateStr,
+	)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return err

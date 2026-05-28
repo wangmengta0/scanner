@@ -1,0 +1,30 @@
+services:
+  # 1. Redis 缓存保持不变
+  redis:
+    image: redis:alpine
+    container_name: scanner-redis
+    ports:
+      - "6379:6379"
+
+  # 2. 替换为 Confluent 官方 Zookeeper
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: scanner-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  # 3. 替换为 Confluent 官方 Kafka
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: scanner-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # 极其重要：告诉你的本地 Go 客户端通过 127.0.0.1 访问
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1

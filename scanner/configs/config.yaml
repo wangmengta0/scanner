@@ -10,6 +10,6 @@ redis:
   password: ""
   db: 0
 task:
-  target: 192.168.1.0/24
-  ports: 80,443,22
+  target: 172.31.0.0/24, 172.31.1.0/24
+  ports: 22,80,443,3306
   rate: 200

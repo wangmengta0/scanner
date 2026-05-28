@@ -1,0 +1,14 @@
+# 使用体积较小的 debian 作为基础镜像
+FROM debian:bullseye-slim
+
+# 替换为阿里云源加快国内下载速度（可选）
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list && \
+    sed -i 's/security.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list
+
+# 更新包列表并安装 masscan 和底层网络抓包依赖 libpcap-dev
+RUN apt-get update && \
+    apt-get install -y masscan libpcap-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+# 默认执行命令（这里不写 ENTRYPOINT，方便我们在 Go 代码里灵活调用）
+CMD ["/bin/bash"]
